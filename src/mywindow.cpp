@@ -1,77 +1,73 @@
 #include "mywindow.h"
 #include "engine.h"
+#include "glibmm/ustring.h"
+#include "gtkmm/button.h"
 
 void MyWindow::setupGrid() {
   grid.set_row_spacing(5);
   grid.set_column_spacing(5);
-  openBracket.set_label("(");
-  openBracket.signal_clicked().connect(
-      [this]() { on_clicked_num_btn(openBracket.get_label()); });
-  grid.attach(openBracket, 4, 1);
-  closedBracket.set_label(")");
-  closedBracket.signal_clicked().connect(
-      [this]() { on_clicked_num_btn(closedBracket.get_label()); });
-  grid.attach(closedBracket, 4, 2);
-  dot.set_label(".");
-  dot.signal_clicked().connect(
-      [this]() { on_clicked_num_btn(dot.get_label()); });
-  grid.attach(dot, 2, 3);
-  plus.set_label("+");
-  plus.signal_clicked().connect(
-      [this]() { on_clicked_num_btn(plus.get_label()); });
-  grid.attach(plus, 3, 2);
-  times.set_label("*");
-  times.signal_clicked().connect(
-      [this]() { on_clicked_num_btn(times.get_label()); });
-  grid.attach(times, 4, 0);
-  division.set_label("/");
-  division.signal_clicked().connect(
-      [this]() { on_clicked_num_btn(division.get_label()); });
-  grid.attach(division, 3, 0);
-  minus.set_label("-");
-  minus.signal_clicked().connect(
-      [this]() { on_clicked_num_btn(minus.get_label()); });
-  grid.attach(minus, 3, 1);
-  equal.set_label("=");
-  equal.signal_clicked().connect([this]() { on_enter(); });
-  grid.attach(equal, 3, 3);
-  clear.set_label("C");
-  clear.signal_clicked().connect([this]() { on_clear(); });
-  grid.attach(clear, 0, 3);
-  arrayGrid[9].set_label("0");
-  grid.attach(arrayGrid[9], 1, 3);
   for (int i{}; i < 9; ++i) {
     std::string digit{static_cast<char>(i + 1 + '0')};
-    arrayGrid[i].set_label(digit);
+    set_text_and_connect_and_attach(arrayGrid[i], digit, i % 3, 3 - (i / 3));
     arrayGrid[i].set_expand(true);
-    grid.attach(arrayGrid[i], i % 3, 2 - (i / 3));
   }
-  for (auto &btn : arrayGrid) {
-    btn.signal_clicked().connect(
-        [this, &btn]() { on_clicked_num_btn(btn.get_label()); });
-  }
+  set_text_and_connect_and_attach(arrayGrid[12], "+", 3, 4);
+  set_text_and_connect_and_attach(arrayGrid[13], "-", 3, 3);
+  set_text_and_connect_and_attach(arrayGrid[14], "*", 3, 2);
+  set_text_and_connect_and_attach(arrayGrid[15], "/", 3, 1);
+  set_text_and_connect_and_attach(arrayGrid[10], "0", 0, 4);
+  set_text_and_connect_and_attach(arrayGrid[11], ".", 1, 4);
+  set_text_and_connect_and_attach(arrayGrid[16], "(", 1, 0);
+  set_text_and_connect_and_attach(arrayGrid[17], ")", 2, 0);
+  set_text_and_attach(arrayGrid[18], "C", 0, 0);
+  arrayGrid[18].signal_clicked().connect([this]() { on_clicked_clear(); });
+  set_text_and_attach(arrayGrid[19], "Del", 3, 0);
+  arrayGrid[19].signal_clicked().connect([this]() { on_delete(); });
+  set_text_and_attach(arrayGrid[20], "=", 2, 4);
+  arrayGrid[20].signal_clicked().connect([this]() { on_enter(); });
 }
 
-void MyWindow::on_clear() {
-  ety.set_text("");
-  lbl.set_text("empty");
+void MyWindow::on_clicked_clear() {
+  entry.set_text("");
+  lblResult.set_text("empty");
 }
 
-void MyWindow::on_clicked_num_btn(const Glib::ustring &x) {
-  ety.set_text(ety.get_text() + x);
+void MyWindow::on_clicked_gridButton(const Glib::ustring &x) {
+  entry.set_text(entry.get_text() + x);
 }
 
 void MyWindow::on_enter() {
-  lbl.set_text(std::to_string((calc(ety.get_text()))));
+  lblResult.set_text(std::to_string((calc(entry.get_text()))));
 }
 
 MyWindow::MyWindow() {
   setupGrid();
-  lbl.set_text("empty");
-  ety.signal_activate().connect([this]() { on_enter(); });
+  lblResult.set_text("empty");
+  entry.signal_activate().connect([this]() { on_enter(); });
   mainBox.set_orientation(Gtk::Orientation::VERTICAL);
-  mainBox.append(lbl);
-  mainBox.append(ety);
+  mainBox.append(lblResult);
+  mainBox.append(entry);
   mainBox.append(grid);
   set_child(mainBox);
+}
+
+void MyWindow::set_text_and_connect_and_attach(Gtk::Button &btn,
+                                               const Glib::ustring &s,
+                                               int column, int row) {
+  btn.set_label(s);
+  grid.attach(btn, column, row);
+  btn.signal_clicked().connect(
+      [this, &btn]() { on_clicked_gridButton(btn.get_label()); });
+}
+
+void MyWindow::set_text_and_attach(Gtk::Button &btn, const Glib::ustring &s,
+                                   int column, int row) {
+  btn.set_label(s);
+  grid.attach(btn, column, row);
+}
+
+void MyWindow::on_delete() {
+  std::string s{entry.get_text()};
+  s.pop_back();
+  entry.set_text(s);
 }

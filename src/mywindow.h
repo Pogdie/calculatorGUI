@@ -7,17 +7,20 @@
 #include <gtkmm/window.h>
 class MyWindow : public Gtk::Window {
 private:
-  std::array<Gtk::Button, 10> arrayGrid;
-  Gtk::Button plus, minus, times, division, equal, clear, dot, openBracket,
-      closedBracket;
-  Gtk::Label lbl;
-  Gtk::Entry ety;
+  std::array<Gtk::Button, 21> arrayGrid;
+  Gtk::Label lblResult;
+  Gtk::Entry entry;
   Gtk::Grid grid;
   Gtk::Box mainBox;
   void setupGrid();
   void on_enter();
-  void on_clicked_num_btn(const Glib::ustring &x);
-  void on_clear();
+  void on_clicked_gridButton(const Glib::ustring &x);
+  void on_clicked_clear();
+  void on_delete();
+  void set_text_and_connect_and_attach(Gtk::Button &btn, const Glib::ustring &s,
+                                       int collumn, int row);
+  void set_text_and_attach(Gtk::Button &btn, const Glib::ustring &s,
+                           int collumn, int row);
 
 public:
   MyWindow();
