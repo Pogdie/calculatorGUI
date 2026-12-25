@@ -37,7 +37,11 @@ void MyWindow::on_clicked_gridButton(const Glib::ustring &x) {
 }
 
 void MyWindow::on_enter() {
-  lblResult.set_text(std::to_string((calc(entry.get_text()))));
+  try {
+    lblResult.set_text(std::to_string((calc(entry.get_text()))));
+  } catch (std::exception &e) {
+    lblResult.set_text(e.what());
+  }
 }
 
 MyWindow::MyWindow() {
@@ -67,6 +71,8 @@ void MyWindow::set_text_and_attach(Gtk::Button &btn, const Glib::ustring &s,
 }
 
 void MyWindow::on_delete() {
+  if (entry.get_text().empty())
+    return;
   std::string s{entry.get_text()};
   s.pop_back();
   entry.set_text(s);
